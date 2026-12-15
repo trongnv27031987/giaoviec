@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XTUL Giao việc</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Giao việc">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  html,body{margin:0;height:100%;background:#f3f4f6}
+  iframe{border:0;width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<!-- Trang lồng app XTUL Giao việc (bản 65, 15.12.2026): mở app Apps Script trong khung để KHÔNG hiện dòng
+     "This application was created by a Google Apps Script user" của Google.
+     Phần #k=… (mã vào thẳng) của địa chỉ trang này được chuyển xuống app. -->
+<iframe id="app" title="XTUL Giao việc" allow="clipboard-write"></iframe>
+<script>
+  var APP = 'https://script.google.com/macros/s/AKfycbzTbm3lUPjAkbp5kRN2jqF00ckSNwAZUEK6z-5XbjALi3dOUCxGzkAeDiJdZpsgCvP0/exec';
+  document.getElementById('app').src = APP + (location.hash || '');
+  // App báo mã vào thẳng vừa tạo / vừa xóa → ghi vào địa chỉ trang này, để "Thêm vào Màn hình chính" giữ được mã.
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/.test(e.origin)) return;
+    var d = e.data || {};
+    if (d.xtul === 'hash' && typeof d.h === 'string' && /^(k=[0-9a-f]{64})?$/.test(d.h)) {
+      history.replaceState(null, '', location.pathname + location.search + (d.h ? '#' + d.h : ''));
+    }
+  });
+</script>
+</body>
+</html>
