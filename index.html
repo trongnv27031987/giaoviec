@@ -19,14 +19,26 @@
 <iframe id="app" title="XTUL Giao việc" allow="clipboard-write"></iframe>
 <script>
   var APP = 'https://script.google.com/macros/s/AKfycbzTbm3lUPjAkbp5kRN2jqF00ckSNwAZUEK6z-5XbjALi3dOUCxGzkAeDiJdZpsgCvP0/exec';
-  document.getElementById('app').src = APP + (location.hash || '');
-  // App báo mã vào thẳng vừa tạo / vừa xóa → ghi vào địa chỉ trang này, để "Thêm vào Màn hình chính" giữ được mã.
+  // Bản 72 (16.12.2026): trang này tự GIỮ mã vào thẳng trong bộ nhớ của nó (app Google trong khung bị iPhone xóa
+  // bộ nhớ mỗi lần đóng). Có #k=… trên địa chỉ thì dùng; không có thì dùng mã đã giữ.
+  var NHO = 'xtul_gv_k', MA = /^[0-9a-f]{64}$/;
+  function docMa() { try { var k = localStorage.getItem(NHO) || ''; return MA.test(k) ? k : ''; } catch (e) { return ''; } }
+  function ghiMa(k) { try { if (k) localStorage.setItem(NHO, k); else localStorage.removeItem(NHO); } catch (e) {} }
+  var h = location.hash || '';
+  if (!/(?:^#|&)k=[0-9a-f]{64}/.test(h) && docMa()) h = '#k=' + docMa();
+  document.getElementById('app').src = APP + h;
   window.addEventListener('message', function (e) {
     if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/.test(e.origin)) return;
     var d = e.data || {};
+    // App báo mã vào thẳng vừa tạo bằng tay / vừa xóa → ghi vào địa chỉ trang này (để "Thêm vào Màn hình chính" giữ mã) và bộ nhớ.
     if (d.xtul === 'hash' && typeof d.h === 'string' && /^(k=[0-9a-f]{64})?$/.test(d.h)) {
       history.replaceState(null, '', location.pathname + location.search + (d.h ? '#' + d.h : ''));
+      ghiMa(d.h ? d.h.slice(2) : '');
     }
+    // Đăng nhập có tick "Ghi nhớ": chỉ giữ trong bộ nhớ, không ghi lên địa chỉ.
+    if (d.xtul === 'nho' && typeof d.k === 'string' && MA.test(d.k)) ghiMa(d.k);
+    // Mã hết hiệu lực (đổi mật khẩu, thu hồi, quá 30 ngày): quên mã.
+    if (d.xtul === 'quen') { ghiMa(''); if (/(?:^#|&)k=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
   });
 </script>
 </body>
