@@ -10,6 +10,11 @@
 <style>
   html,body{margin:0;height:100%;background:#f3f4f6}
   iframe{border:0;width:100%;height:100%;display:block}
+  #tbHoi{position:fixed;right:18px;bottom:18px;z-index:10;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:14px 16px;max-width:340px;font:14px/1.45 system-ui,sans-serif;color:#0f172a}
+  #tbHoi b{display:block;margin-bottom:4px;font-size:15px}
+  #tbHoi .nut{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+  #tbHoi button{font:inherit;border-radius:9px;padding:7px 12px;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#334155}
+  #tbHoi button.chinh{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -39,7 +44,46 @@
     if (d.xtul === 'nho' && typeof d.k === 'string' && MA.test(d.k)) ghiMa(d.k);
     // Mã hết hiệu lực (đổi mật khẩu, thu hồi, quá 30 ngày): quên mã.
     if (d.xtul === 'quen') { ghiMa(''); if (/(?:^#|&)k=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+    // Bản 81: thông báo nổi trên máy tính (khung Google bên trong không được xin quyền thông báo, trang này làm thay).
+    appWin = e.source; appGoc = e.origin;
+    if (d.xtul === 'chao') { guiTrangThai(); hoiBat(); }
+    if (d.xtul === 'so' && typeof d.n === 'number') document.title = (d.n > 0 ? '(' + d.n + ') ' : '') + 'XTUL Giao việc';
+    if (d.xtul === 'tb' && Array.isArray(d.ds)) hienTb(d.ds);
   });
+
+  /* ---------- Bản 81 (17.12.2026): thông báo nổi trên máy tính ----------
+     App báo tin mới (việc mới, trao đổi, chờ đánh giá, trả lại…) → trang này hiện thông báo của hệ điều hành
+     (góc màn hình, có tiếng theo cài đặt máy). Chỉ hiện khi đang KHÔNG nhìn vào trang app (cửa sổ khác / thẻ khác).
+     Bấm thông báo → về app và mở đúng việc. Máy tính lần đầu hỏi một lần "Bật thông báo". */
+  var appWin = null, appGoc = '', CO_TB = 'Notification' in window;
+  var MAY_TINH = !!(window.matchMedia && matchMedia('(pointer:fine)').matches) && !/iPhone|iPad|Android/i.test(navigator.userAgent);
+  function guiTrangThai() { try { if (appWin) appWin.postMessage({ xtul: 'tb_trang', bat: CO_TB && Notification.permission === 'granted' }, appGoc); } catch (e) {} }
+  function hoiBat() {
+    if (!CO_TB || !MAY_TINH || Notification.permission !== 'default' || document.getElementById('tbHoi')) return;
+    var o = document.createElement('div'); o.id = 'tbHoi';
+    o.innerHTML = '<b>🔔 Bật thông báo trên máy tính?</b>Khi có việc mới, tin trao đổi, việc chờ đánh giá… máy hiện thông báo ở góc màn hình, kể cả lúc bạn đang làm việc ở cửa sổ khác.' +
+      '<div class="nut"><button id="tbSau">Để sau</button><button class="chinh" id="tbBat">Bật thông báo</button></div>';
+    document.body.appendChild(o);
+    document.getElementById('tbSau').onclick = function () { o.remove(); };
+    document.getElementById('tbBat').onclick = function () {
+      o.remove();
+      try { Notification.requestPermission().then(function () { guiTrangThai(); if (Notification.permission === 'granted') hienTb([{ t: '✅ Đã bật thông báo', b: 'Từ giờ tin mới của app Giao việc sẽ hiện ở đây.' }], true); }); } catch (e) {}
+    };
+  }
+  function hienTb(ds, luonHien) {
+    if (!CO_TB || Notification.permission !== 'granted') return;
+    if (!luonHien && document.visibilityState === 'visible' && document.hasFocus()) return;   // đang nhìn app: app tự hiện số đỏ
+    var ra = ds.length > 3 ? ds.slice(0, 2).concat([{ t: '🔔 Còn ' + (ds.length - 2) + ' tin mới khác', b: 'Mở app Giao việc để xem' }]) : ds;
+    ra.forEach(function (x) {
+      try {
+        var n = new Notification(String(x.t || '').slice(0, 80), { body: String(x.b || '').slice(0, 200), tag: x.id ? 'gv-' + x.id + '-' + x.t : undefined });
+        n.onclick = function () {
+          window.focus(); n.close();
+          if (x.id && appWin) try { appWin.postMessage({ xtul: 'mo', id: x.id }, appGoc); } catch (e) {}
+        };
+      } catch (e) {}
+    });
+  }
 </script>
 </body>
 </html>
