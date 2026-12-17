@@ -7,9 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Giao việc">
 <meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  html,body{margin:0;height:100%;background:#f3f4f6}
-  iframe{border:0;width:100%;height:100%;display:block}
+  /* Bản 83b (17.12.2026): nền vùng thanh trạng thái iPhone = màu đầu app (#1d4ed8). Nền xám cũ bị iPhone (iOS mới) phủ lớp mờ
+     chuyển màu lên đầu app, trông như đầu trang bị mờ. Nửa dưới trắng cho vùng thanh Home. */
+  html,body{margin:0;height:100%;background:linear-gradient(#1d4ed8 0 50%,#fff 50% 100%)}
+  /* Thanh trạng thái iPhone trong suốt (black-translucent): trang chừa đúng phần tai thỏ bằng nền xanh, khung app nằm dưới. */
+  body{display:flex;flex-direction:column;box-sizing:border-box;padding-top:env(safe-area-inset-top)}
+  iframe{border:0;width:100%;flex:1;min-height:0;display:block;background:#f1f5f9}
   #tbHoi{position:fixed;right:18px;bottom:18px;z-index:10;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:14px 16px;max-width:340px;font:14px/1.45 system-ui,sans-serif;color:#0f172a}
   #tbHoi b{display:block;margin-bottom:4px;font-size:15px}
   #tbHoi .nut{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
